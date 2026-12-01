@@ -2,7 +2,7 @@
  * Backup file formats: CSV (opens in Excel/Sheets, can be restored) and
  * PDF (for reading, printing and sharing).
  */
-import { normalizePhoneKey, toDateKey, isFollowUpDone } from './db.js?v=100';
+import { normalizePhoneKey, toDateKey, isFollowUpDone } from './db.js?v=103';
 
 /* ---------- CSV ---------- */
 export const CSV_HEADERS = [
@@ -148,6 +148,7 @@ export function csvToBackup(text, fileName, existingImports) {
 const PAGE = { w: 595, h: 842, margin: 40, scale: 2 };
 const COLS = { num: 40, phone: 74, status: 208, date: 290, notes: 372, right: 555 };
 const FONT = '"Hanken Grotesk", system-ui, -apple-system, "Noto Sans Devanagari", sans-serif';
+const TEAM_SITE = 'teamblackpanther.vercel.app';
 const STATUS_COLOR = { positive: '#0b6e4a', pending: '#1b5ea8', negative: '#b02536' };
 
 function wrapText(ctx, text, width) {
@@ -201,6 +202,7 @@ export async function buildPdf(stores) {
   const endPage = async () => {
     y = PAGE.h - 24;
     write(`Page ${pages.length + 1}`, PAGE.margin, 9, 400, '#5f5745');
+    write(TEAM_SITE, PAGE.w - PAGE.margin - ctx.measureText(TEAM_SITE).width, 9, 400, '#5f5745');
     const blob = await new Promise((res, rej) =>
       canvas.toBlob((b) => (b ? res(b) : rej(new Error('Could not draw the PDF.'))), 'image/jpeg', 0.85)
     );
