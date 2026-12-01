@@ -9,14 +9,14 @@ import {
   isFollowUpDone,
   normalizePhoneKey,
   exportRecordsToCSV
-} from './db.js?v=100';
+} from './db.js?v=103';
 import {
   processScreenshotsOCR,
   extractPhoneNumbersFromText
-} from './ocr.js?v=100';
+} from './ocr.js?v=103';
 
-import { initLiquid } from './liquid.js?v=100';
-import { buildPdf, csvRows, csvToBackup, CSV_HEADERS } from './backup-formats.js?v=100';
+import { initLiquid } from './liquid.js?v=103';
+import { buildPdf, csvRows, csvToBackup, CSV_HEADERS } from './backup-formats.js?v=103';
 
 const SVG_ICONS = {
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
@@ -1012,6 +1012,7 @@ function cleanTemplates(list) {
   return Array.isArray(list) ? list.filter((t) => typeof t === 'string').map((t) => t.trim().slice(0, 500)).filter(Boolean).slice(0, 3) : [];
 }
 
+const TEAM_URL = 'https://teamblackpanther.vercel.app/';
 const CHAT_APPS = ['whatsapp', 'telegram'];
 
 const SAMPLE_TEMPLATES = [
@@ -1084,6 +1085,31 @@ function bindTemplateEvents() {
       keepTemplateDraft();
       showTemplateApp(tab.dataset.tplApp);
     });
+  });
+  // The link goes at the end of the box last typed in
+  let lastBox = null;
+  templateBoxes().forEach((box) => box.addEventListener('focus', () => { lastBox = box; }));
+  document.getElementById('templates-link').addEventListener('click', () => {
+    const box = lastBox || templateBoxes()[0];
+    if (box.value.includes(TEAM_URL)) return;
+    const text = box.value.trim();
+    if (text.length + TEAM_URL.length + 1 > box.maxLength) {
+      showToast('This message is too long for the link', 'pending');
+      return;
+    }
+    box.value = text ? `${text}\n${TEAM_URL}` : TEAM_URL;
+  });
+  document.getElementById('btn-team-share').addEventListener('click', async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'The Team Black Panther', url: TEAM_URL });
+      else {
+        await navigator.clipboard.writeText(TEAM_URL);
+        showToast('Link copied', 'positive');
+      }
+    } catch (err) {
+      // Closing the share sheet is not an error
+      if (err.name !== 'AbortError') showToast(`Copy this link: ${TEAM_URL}`, 'pending');
+    }
   });
   document.getElementById('templates-sample').addEventListener('click', () => {
     templateBoxes().forEach((box, i) => {
@@ -1272,6 +1298,91 @@ function bindSwipeEvents() {
     e.preventDefault();
     e.stopPropagation();
   }, true);
+}
+
+/* ==========================================================================
+   INSTALL: one tap where the browser allows it, otherwise the steps for this phone
+   ========================================================================== */
+const INSTALL_LATER_KEY = 'leadtrack_install_later';
+const INSTALL_LATER_DAYS = 14;
+
+const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function installPlatform() {
+  const ua = navigator.userAgent;
+  // iPads call themselves Macs, but only they have a touch screen
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (/; wv\)|FBAN|FBAV|Instagram|Telegram/i.test(ua)) return 'in-app';
+  if (ios) return 'ios';
+  return /Android/.test(ua) ? 'android' : 'desktop';
+}
+
+function renderInstall() {
+  const ready = Boolean(window.installPrompt);
+  const offer = !isInstalled() && (ready || installPlatform() !== 'desktop');
+  let later = 0;
+  try {
+    later = Number(localStorage.getItem(INSTALL_LATER_KEY)) || 0;
+  } catch {
+    /* storage blocked: show the banner */
+  }
+  const waiting = Date.now() - later < INSTALL_LATER_DAYS * 86400000;
+  document.getElementById('install-banner').classList.toggle('hidden', !offer || waiting);
+  document.getElementById('install-tool').classList.toggle('hidden', !offer || !waiting);
+}
+
+function showInstallSteps() {
+  const platform = installPlatform();
+  const browser = platform === 'in-app' ? 'Chrome, or Safari on iPhone' : '';
+  const steps = {
+    ios: ['Tap the <b>Share</b> button of the browser', 'Choose <b>Add to Home Screen</b>', 'Tap <b>Add</b>'],
+    'in-app': [`Open the menu of this window and choose to open the page in ${browser}`, 'Tap <b>Install</b> there'],
+    android: ['Tap the browser menu <b>⋮</b>', 'Choose <b>Install app</b> or <b>Add to Home screen</b>', 'Tap <b>Install</b>'],
+    desktop: ['Open this page in Chrome or Edge', 'Click the install icon in the address bar']
+  }[platform];
+  document.getElementById('install-steps').innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
+  setText('install-note', platform === 'ios' || platform === 'in-app'
+    ? 'The installed app may start with empty lists. If you have numbers here, tap Back up first, then Restore that file in the installed app.'
+    : '');
+  document.getElementById('modal-install').classList.remove('hidden');
+}
+
+async function installApp() {
+  const prompt = window.installPrompt;
+  if (!prompt) {
+    showInstallSteps();
+    return;
+  }
+  // The browser allows each offer to be used once
+  window.installPrompt = null;
+  try {
+    await prompt.prompt();
+    await prompt.userChoice;
+  } catch (err) {
+    console.error('Install error:', err);
+    showInstallSteps();
+  }
+  renderInstall();
+}
+
+function bindInstallEvents() {
+  document.querySelectorAll('[data-install]').forEach((btn) => btn.addEventListener('click', installApp));
+  document.getElementById('install-dismiss').addEventListener('click', () => {
+    try {
+      localStorage.setItem(INSTALL_LATER_KEY, String(Date.now()));
+    } catch {
+      /* storage blocked: hidden until the next visit */
+    }
+    renderInstall();
+  });
+  window.addEventListener('install-ready', renderInstall);
+  window.addEventListener('appinstalled', () => {
+    window.installPrompt = null;
+    document.getElementById('install-banner').classList.add('hidden');
+    document.getElementById('install-tool').classList.add('hidden');
+    showToast('App installed', 'positive');
+  });
+  renderInstall();
 }
 
 function bindTrackEvents() {
@@ -1557,6 +1668,7 @@ function bindEventListeners() {
     restoreInput.value = '';
   });
 
+  bindInstallEvents();
   bindTrackEvents();
   bindTargetEvents();
   bindSwipeEvents();
