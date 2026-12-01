@@ -11,7 +11,7 @@
  * 6. Realistic Mobile Screenshot Generator (creates authentic mobile call-log & WhatsApp lead screenshots as File objects).
  */
 
-import { normalizePhoneKey, formatPhoneDisplay } from './db.js?v=100';
+import { normalizePhoneKey, formatPhoneDisplay } from './db.js?v=103';
 
 const CHAR_SET = '0123456789+-() ';
 const GLYPH_W = 14;
