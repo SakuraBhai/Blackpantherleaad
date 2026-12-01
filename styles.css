@@ -895,6 +895,89 @@ input[type="checkbox"]:checked {
   font-weight: 600;
 }
 
+/* ---------- Install ---------- */
+.install-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px 12px 14px;
+  border-color: rgba(245, 185, 20, 0.45);
+}
+
+.install-card .team-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.install-card img {
+  flex-shrink: 0;
+}
+
+.install-card .icon-btn {
+  width: 36px;
+}
+
+.install-steps {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.install-steps li {
+  position: relative;
+  min-height: 32px;
+  padding: 4px 0 0 44px;
+  counter-increment: step;
+}
+
+.install-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 700;
+}
+
+/* ---------- Team link ---------- */
+.team-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+}
+
+.team-card img {
+  flex-shrink: 0;
+}
+
+.team-text {
+  flex: 1 1 180px;
+}
+
+.team-card .page-actions {
+  flex: 1 1 240px;
+}
+
+.team-card .page-actions > * {
+  flex: 1;
+}
+
+.template-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 4px;
+}
+
 /* ---------- Trend ---------- */
 .trend-plot {
   position: relative;
@@ -2422,6 +2505,10 @@ textarea.field {
     background: transparent;
   }
 
+  .team-card .page-actions {
+    flex: 0 0 auto;
+  }
+
   .content {
     width: 100%;
     padding: 0 32px 48px;
@@ -2481,6 +2568,10 @@ textarea.field {
 }
 
 @media (max-width: 350px) {
+  .install-card img {
+    display: none;
+  }
+
   .number-card .card-contact {
     grid-column: 1 / -1;
     justify-content: flex-end;
