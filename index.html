@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0907" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Black Panther" />
+  <title>Black Panther Lead Tracker</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png?v=100" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=100" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=100" />
+  <link rel="manifest" href="./manifest.json?v=100" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=100" />
+  <script>
+    (function () {
+      var saved = localStorage.getItem('leadtrack_theme');
+      var dark = saved !== 'light';
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0a0907' : '#f6f3ea';
+    })();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
+    }
+    if ('caches' in window) {
+      caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
+    }
+  </script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-agent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.5" width="4.5" height="7" rx="2"/><rect x="17" y="13.5" width="4.5" height="7" rx="2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></symbol><symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol><symbol id="i-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.5 8.5 0 0 1 8.5 8.5z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h4"/></symbol><symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></symbol><symbol id="i-track" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-telegram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 3.5 2.5 11l6 2.3L18 6.5l-7 8v6l3.2-4.2 4.3 3.2z"/></symbol><symbol id="i-whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9a9 9 0 1 1 3.4 3.3z"/><path d="M9 8.5c0 3.6 2.9 6.5 6.5 6.5l.6-1.9-2-1-1 .9a4.6 4.6 0 0 1-2.1-2.1l.9-1-1-2z" stroke-width="1.5"/></symbol></svg>
+  <div class="app-shell">
+    <nav class="main-nav" aria-label="Main Navigation">
+      <div class="nav-brand"><img src="./logo.jpg?v=100" alt="Black Panther Lead Tracker" width="160" height="160" /></div>
+      <div class="nav-glass">
+      <button type="button" class="nav-item active" data-nav="dashboard" id="nav-dashboard" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+      <button type="button" class="nav-item" data-nav="user" id="nav-user"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Users</span></button>
+      <button type="button" class="nav-item" data-nav="agent" id="nav-agent"><svg class="ic" aria-hidden="true"><use href="#i-agent"/></svg><span>Agents</span></button>
+      <button type="button" class="nav-item" data-nav="track" id="nav-track"><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span>Track</span></button>
+      <button type="button" class="nav-item nav-add" id="nav-add" aria-label="Add numbers"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Add</span></button>
+      </div>
+    </nav>
+
+    <div class="content">
+      <header class="topbar">
+        <div class="topbar-brand"><img src="./logo-mark.png?v=100" alt="" width="42" height="42" /><span class="brand-name">BLACK PANTHER<small>Lead Tracker</small></span></div>
+        <div class="date-stepper">
+          <button type="button" class="icon-btn" id="btn-prev-day" aria-label="Previous day"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+          <div class="date-pick">
+            <span id="stepper-date-text">Today</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
+            <select id="global-date-select" aria-label="Select date"></select>
+          </div>
+          <button type="button" class="icon-btn" id="btn-next-day" aria-label="Next day"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="glass-toggle" id="btn-theme-toggle" role="switch" aria-checked="true" aria-label="Dark theme" title="Dark theme"><span class="glass-knob"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg></span></button>
+          <button type="button" class="btn primary" id="header-btn-scan"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span>Scan</span></button>
+        </div>
+      </header>
+
+      <div class="past-banner">
+        <span>You are viewing a past day. Nothing can be changed here.</span>
+        <button type="button" class="btn sm" id="past-banner-today">Go to today</button>
+      </div>
+
+    <main id="main-content">
+      <section class="view-section active" id="view-dashboard">
+        <div class="hero">
+          <div class="hero-main">
+            <div class="hero-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="53"/><circle class="ring-fill" id="hero-ring-fill" cx="60" cy="60" r="53" pathLength="100"/></svg>
+              <strong class="hero-num" id="dash-combined-pending">0</strong>
+            </div>
+            <div>
+              <h1 id="hero-title">numbers to call</h1>
+              <p id="hero-sub"></p>
+            </div>
+          </div>
+          <div class="hero-chips" id="hero-chips"></div>
+          <div class="hero-actions">
+            <button type="button" class="btn hero-btn" data-call-mode="user" id="hero-call-user"><svg class="ic" aria-hidden="true"><use href="#i-call"/></svg>Users <b id="hero-user-count">0</b></button>
+            <button type="button" class="btn hero-btn" data-call-mode="agent" id="hero-call-agent"><svg class="ic" aria-hidden="true"><use href="#i-call"/></svg>Agents <b id="hero-agent-count">0</b></button>
+            <button type="button" class="btn hero-btn" id="hero-btn-log-number" aria-label="Add numbers"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Add numbers</span></button>
+          </div>
+        </div>
+
+        <div class="card wide follow-card hidden" id="follow-card">
+          <div class="card-head">
+            <div><h2>Follow-ups</h2><p class="muted" id="follow-summary"></p></div>
+            <button type="button" class="btn primary sm" id="follow-call"><svg class="ic" aria-hidden="true"><use href="#i-call"/></svg><span id="follow-call-text">Call</span></button>
+          </div>
+          <div id="follow-list"></div>
+          <button type="button" class="btn ghost follow-more" id="follow-more"></button>
+        </div>
+
+        <div class="card list-card">
+          <button type="button" class="list-card-head" data-goto-module="user">
+            <span class="badge-icon"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>
+            <span class="list-card-title">User list</span>
+            <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>
+          </button>
+          <div class="list-card-total"><strong id="dash-user-total">0</strong><span>numbers</span></div>
+          <div class="split-bar" id="user-split" aria-hidden="true"><span class="positive"></span><span class="pending"></span><span class="negative"></span></div>
+          <div class="legend"><span class="legend-item"><i class="dot positive"></i>Positive <b id="dash-user-positive">0</b></span><span class="legend-item"><i class="dot pending"></i>Pending <b id="dash-user-pending">0</b></span><span class="legend-item"><i class="dot negative"></i>Negative <b id="dash-user-negative">0</b></span></div>
+          <p class="muted">Added: <span id="dash-user-today-imports">0</span> this day, <span id="dash-user-30d-imports">0</span> in 30 days</p>
+        </div>
+        <div class="card list-card">
+          <button type="button" class="list-card-head" data-goto-module="agent">
+            <span class="badge-icon"><svg class="ic" aria-hidden="true"><use href="#i-agent"/></svg></span>
+            <span class="list-card-title">Agent list</span>
+            <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>
+          </button>
+          <div class="list-card-total"><strong id="dash-agent-total">0</strong><span>numbers</span></div>
+          <div class="split-bar" id="agent-split" aria-hidden="true"><span class="positive"></span><span class="pending"></span><span class="negative"></span></div>
+          <div class="legend"><span class="legend-item"><i class="dot positive"></i>Positive <b id="dash-agent-positive">0</b></span><span class="legend-item"><i class="dot pending"></i>Pending <b id="dash-agent-pending">0</b></span><span class="legend-item"><i class="dot negative"></i>Negative <b id="dash-agent-negative">0</b></span></div>
+          <p class="muted">Added: <span id="dash-agent-today-imports">0</span> this day, <span id="dash-agent-30d-imports">0</span> in 30 days</p>
+        </div>
+
+        <div class="card wide">
+          <div class="card-head">
+            <div>
+              <h2>New leads per day</h2>
+              <p class="muted">Tap a day to open it</p>
+            </div>
+            <span class="pill" id="trend-total">0 in 30d</span>
+          </div>
+          <div class="trend-plot">
+            <span class="trend-max" id="trend-max">0</span>
+            <div class="trend-chart" id="trend-chart" role="group" aria-label="New leads per day, last 30 days"></div>
+          </div>
+          <div class="trend-axis"><span id="trend-start"></span><span>Today</span></div>
+          <div class="trend-caption" id="trend-caption"></div>
+        </div>
+
+        <div class="card tool-card">
+          <div><h2>Scan screenshots</h2><p class="muted">Pull numbers out of gallery images</p></div>
+          <div class="page-actions">
+            <button type="button" class="btn" id="quick-btn-user-ocr">To users</button>
+            <button type="button" class="btn" id="quick-btn-agent-ocr">To agents</button>
+          </div>
+        </div>
+
+        <div class="card tool-card">
+          <div><h2>Ready messages</h2><p class="muted" id="templates-text"></p></div>
+          <div class="page-actions"><button type="button" class="btn" id="btn-templates">Edit</button></div>
+        </div>
+
+        <div class="card tool-card">
+          <div><h2>Backup</h2><p class="muted" id="last-backup-text">No backup yet</p></div>
+          <div class="page-actions">
+            <button type="button" class="btn" id="btn-backup">Back up</button>
+            <button type="button" class="btn" id="btn-restore">Restore</button>
+            <input type="file" id="restore-file-input" accept=".json,.csv,application/json,text/csv,text/comma-separated-values,application/vnd.ms-excel" class="hidden" aria-label="Choose backup file" />
+          </div>
+        </div>
+      </section>
+
+      <section class="view-section" id="view-user">
+        <div class="page-head">
+          <h1>User list <span class="count" id="sidebar-user-count">0</span></h1>
+          <div class="page-actions">
+            <button type="button" class="btn" id="btn-user-export-csv" aria-label="Export CSV"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span>CSV</span></button>
+            <button type="button" class="btn" id="btn-user-import-ocr" aria-label="Scan screenshots"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span>Scan</span></button>
+            <button type="button" class="btn" id="btn-user-add-manual" aria-label="Add numbers"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Add</span></button>
+          </div>
+        </div>
+
+        <button type="button" class="call-strip" data-call-mode="user" id="user-call-strip">
+          <svg class="ic" aria-hidden="true"><use href="#i-call"/></svg><span>Start calling</span><span class="call-strip-count"><b id="user-call-count">0</b> to call</span>
+        </button>
+
+        <div class="tabs" id="user-status-tabs">
+          <button type="button" class="tab active" data-user-tab="all">All <span id="user-count-all">0</span></button>
+          <button type="button" class="tab" data-user-tab="pending">Pending <span id="user-count-pending">0</span></button>
+          <button type="button" class="tab" data-user-tab="positive">Positive <span id="user-count-positive">0</span></button>
+          <button type="button" class="tab" data-user-tab="negative">Negative <span id="user-count-negative">0</span></button>
+        </div>
+
+        <div class="list-tools">
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="user-search-input" placeholder="Search number or note" aria-label="Search User list" /></label>
+          <label class="select-all"><input type="checkbox" id="user-select-all" /><span>Select all</span></label>
+        </div>
+
+        <p class="muted swipe-tip">Swipe a number right for Positive, left for Negative.</p>
+        <div id="user-list-container" class="number-list-container"></div>
+
+        <div class="bulk-bar" id="user-bulk-bar">
+          <span><b id="user-selected-count">0</b> selected</span>
+          <div class="bulk-buttons">
+            <button type="button" class="btn sm" data-user-bulk="positive"><i class="dot positive"></i>Positive</button>
+            <button type="button" class="btn sm" data-user-bulk="negative"><i class="dot negative"></i>Negative</button>
+            <button type="button" class="btn sm" data-user-bulk="pending"><i class="dot pending"></i>Pending</button>
+            <button type="button" class="btn sm danger" data-user-bulk="delete">Delete</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view-section" id="view-agent">
+        <div class="page-head">
+          <h1>Agent list <span class="count" id="sidebar-agent-count">0</span></h1>
+          <div class="page-actions">
+            <button type="button" class="btn" id="btn-agent-export-csv" aria-label="Export CSV"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span>CSV</span></button>
+            <button type="button" class="btn" id="btn-agent-import-ocr" aria-label="Scan screenshots"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span>Scan</span></button>
+            <button type="button" class="btn" id="btn-agent-add-manual" aria-label="Add numbers"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Add</span></button>
+          </div>
+        </div>
+
+        <button type="button" class="call-strip" data-call-mode="agent" id="agent-call-strip">
+          <svg class="ic" aria-hidden="true"><use href="#i-call"/></svg><span>Start calling</span><span class="call-strip-count"><b id="agent-call-count">0</b> to call</span>
+        </button>
+
+        <div class="tabs" id="agent-status-tabs">
+          <button type="button" class="tab active" data-agent-tab="all">All <span id="agent-count-all">0</span></button>
+          <button type="button" class="tab" data-agent-tab="pending">Pending <span id="agent-count-pending">0</span></button>
+          <button type="button" class="tab" data-agent-tab="positive">Positive <span id="agent-count-positive">0</span></button>
+          <button type="button" class="tab" data-agent-tab="negative">Negative <span id="agent-count-negative">0</span></button>
+        </div>
+
+        <div class="list-tools">
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="agent-search-input" placeholder="Search number or note" aria-label="Search Agent list" /></label>
+          <label class="select-all"><input type="checkbox" id="agent-select-all" /><span>Select all</span></label>
+        </div>
+
+        <p class="muted swipe-tip">Swipe a number right for Positive, left for Negative.</p>
+        <div id="agent-list-container" class="number-list-container"></div>
+
+        <div class="bulk-bar" id="agent-bulk-bar">
+          <span><b id="agent-selected-count">0</b> selected</span>
+          <div class="bulk-buttons">
+            <button type="button" class="btn sm" data-agent-bulk="positive"><i class="dot positive"></i>Positive</button>
+            <button type="button" class="btn sm" data-agent-bulk="negative"><i class="dot negative"></i>Negative</button>
+            <button type="button" class="btn sm" data-agent-bulk="pending"><i class="dot pending"></i>Pending</button>
+            <button type="button" class="btn sm danger" data-agent-bulk="delete">Delete</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view-section" id="view-track">
+        <div class="page-head"><h1>Track</h1></div>
+        <div class="tabs two" role="group" aria-label="Period">
+          <button type="button" class="tab active" data-track-period="day" aria-pressed="true" id="track-day-tab">Today</button>
+          <button type="button" class="tab" data-track-period="month" aria-pressed="false">30 days</button>
+        </div>
+        <div class="card target-card" id="target-card">
+          <div class="card-head">
+            <div><h2 id="target-title">Daily call target</h2><p class="muted" id="target-text"></p></div>
+            <button type="button" class="btn sm" id="target-edit">Set target</button>
+          </div>
+          <div class="call-progress" id="target-bar"><span id="target-fill"></span></div>
+        </div>
+        <div class="track-tiles">
+          <div class="card track-tile">
+            <div class="track-tile-head"><span class="badge-icon"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><h2>Chat</h2></div>
+            <div class="list-card-total"><strong id="track-chat-numbers">0</strong><span id="track-chat-word">numbers</span></div>
+            <div class="legend"><span class="legend-item">Users <b id="track-chat-user">0</b></span><span class="legend-item">Agents <b id="track-chat-agent">0</b></span><span class="legend-item">Total taps <b id="track-chat-taps">0</b></span><span class="legend-item app-line">WhatsApp <b id="track-app-whatsapp">0</b></span><span class="legend-item">Telegram <b id="track-app-telegram">0</b></span></div>
+          </div>
+          <div class="card track-tile">
+            <div class="track-tile-head"><span class="badge-icon"><svg class="ic" aria-hidden="true"><use href="#i-call"/></svg></span><h2>Call</h2></div>
+            <div class="list-card-total"><strong id="track-call-numbers">0</strong><span id="track-call-word">numbers</span></div>
+            <div class="legend"><span class="legend-item">Users <b id="track-call-user">0</b></span><span class="legend-item">Agents <b id="track-call-agent">0</b></span><span class="legend-item">Total taps <b id="track-call-taps">0</b></span></div>
+          </div>
+        </div>
+        <div class="card track-result" id="track-result">
+          <div class="card-head">
+            <div><h2>Result</h2><p class="muted" id="track-result-text"></p></div>
+            <span class="pill" id="track-result-pct">0% positive</span>
+          </div>
+          <div class="split-bar" id="track-split" aria-hidden="true"><span class="positive"></span><span class="pending"></span><span class="negative"></span></div>
+          <div class="legend"><span class="legend-item"><i class="dot positive"></i>Positive <b id="track-res-positive">0</b></span><span class="legend-item"><i class="dot pending"></i>Pending <b id="track-res-pending">0</b></span><span class="legend-item"><i class="dot negative"></i>Negative <b id="track-res-negative">0</b></span></div>
+        </div>
+        <div class="card track-chart-card">
+          <div class="card-head"><div><h2>Numbers contacted per day</h2><p class="muted">Tap a day to open it</p></div></div>
+          <div class="trend-plot">
+            <span class="trend-max" id="track-chart-max">0</span>
+            <div class="trend-chart" id="track-chart" role="group" aria-label="Numbers contacted per day, last 30 days"></div>
+          </div>
+          <div class="trend-axis"><span id="track-chart-start"></span><span>Today</span></div>
+          <div class="trend-caption" id="track-chart-caption"></div>
+        </div>
+        <div class="tabs three" role="group" aria-label="Show">
+          <button type="button" class="tab active" data-track-type="all" aria-pressed="true">All <span id="track-count-all">0</span></button>
+          <button type="button" class="tab" data-track-type="chat" aria-pressed="false">Chat <span id="track-count-chat">0</span></button>
+          <button type="button" class="tab" data-track-type="call" aria-pressed="false">Call <span id="track-count-call">0</span></button>
+        </div>
+        <div id="track-list" class="track-list"></div>
+        <p class="muted track-note">Counts taps on WhatsApp, Telegram and Call in this app. It cannot tell if the call was answered or the message was sent.</p>
+      </section>
+
+    </main>
+    </div>
+  </div>
+
+  <!-- Calling mode -->
+  <div class="modal-backdrop full hidden" id="modal-call" role="dialog" aria-modal="true" aria-labelledby="call-title">
+    <div class="call-sheet">
+      <div class="call-top">
+        <span id="call-title">Calling</span>
+        <button type="button" class="icon-btn" data-close-modal="modal-call" aria-label="Close calling mode"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="call-progress"><span id="call-progress-fill"></span></div>
+
+      <div class="call-body" id="call-body">
+        <div class="call-who" id="call-who">
+          <p class="muted" id="call-meta"></p>
+          <p class="call-number" id="call-number"></p>
+        </div>
+        <div class="call-links">
+          <a class="btn primary big" id="call-link"><svg class="ic" aria-hidden="true"><use href="#i-call"/></svg>Call</a>
+          <a class="btn big" id="call-wa" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>
+          <a class="btn big" id="call-tg" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
+        </div>
+        <label for="call-note" class="field-label">Note</label>
+        <textarea id="call-note" class="field" rows="2" maxlength="200" placeholder="e.g. Call back on Monday"></textarea>
+        <p class="field-label">How did it go?</p>
+        <div class="call-result">
+          <button type="button" class="result-btn positive" data-call-result="positive"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Positive</button>
+          <button type="button" class="result-btn negative" data-call-result="negative"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Negative</button>
+          <button type="button" class="result-btn later" id="call-later"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Later</button>
+        </div>
+        <div class="call-nav">
+          <button type="button" class="btn ghost" id="call-back"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Back</button>
+          <button type="button" class="btn ghost" id="call-skip">Skip for now<svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+
+      <div class="call-done hidden" id="call-done">
+        <div class="done-mark" id="done-mark" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="53" pathLength="100"/><path d="m38 62 16 16 30-34" pathLength="100"/></svg></div>
+        <p class="call-number" id="call-done-title"></p>
+        <p class="muted" id="call-done-text"></p>
+        <button type="button" class="btn primary big" data-close-modal="modal-call">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup formats -->
+  <div class="modal-backdrop hidden" id="modal-backup" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="backup-modal-title">Choose a backup file</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-backup" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <button type="button" class="option-btn" data-backup-format="json">
+          <span class="badge-icon"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg></span>
+          <strong>Full backup (JSON)</strong>
+          <span class="muted">Everything, including 30-day history. Best for restoring.</span>
+        </button>
+        <button type="button" class="option-btn" data-backup-format="csv">
+          <span class="badge-icon"><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg></span>
+          <strong>CSV</strong>
+          <span class="muted">Opens in Excel or Google Sheets. Can be restored, without status history.</span>
+        </button>
+        <button type="button" class="option-btn" data-backup-format="pdf">
+          <span class="badge-icon"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span>
+          <strong>PDF</strong>
+          <span class="muted">For reading, printing or sharing. Cannot be restored.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan screenshots -->
+  <div class="modal-backdrop hidden" id="modal-ocr-import" role="dialog" aria-modal="true" aria-labelledby="ocr-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="ocr-modal-title">Scan screenshots</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-ocr-import" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs two" role="group" aria-label="Save to list">
+          <button type="button" class="tab" data-pick-ocr="user">User list</button>
+          <button type="button" class="tab" data-pick-ocr="agent">Agent list</button>
+        </div>
+        <div class="upload-zone" id="ocr-dropzone">
+          <input type="file" id="ocr-file-input" accept="image/*" multiple class="hidden" aria-label="Choose screenshots" />
+          <p>Pick one or more screenshots. Numbers are read on this device.</p>
+          <button type="button" class="btn primary" id="btn-trigger-file-input">Choose images</button>
+        </div>
+        <div class="ocr-progress-box hidden" id="ocr-progress-box">
+          <div class="ocr-progress-header"><span id="ocr-progress-stage">Scanning…</span><strong id="ocr-progress-pct">0%</strong></div>
+          <div class="call-progress"><span id="ocr-progress-fill" style="width: 0%"></span></div>
+        </div>
+        <div class="ocr-results-panel hidden" id="ocr-results-panel">
+          <label class="field-label" for="ocr-extracted-textarea">Numbers found: <span id="ocr-extracted-count">0</span></label>
+          <p class="muted" id="ocr-hint"></p>
+          <textarea id="ocr-extracted-textarea" class="field nums" rows="6"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="modal-ocr-import">Cancel</button>
+          <button type="button" class="btn primary" id="btn-confirm-ocr-import" disabled>Save numbers</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add numbers -->
+  <div class="modal-backdrop hidden" id="modal-manual-entry" role="dialog" aria-modal="true" aria-labelledby="manual-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="manual-modal-title">Add numbers</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-manual-entry" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <form id="form-manual-entry" class="modal-body">
+        <input type="hidden" id="manual-module-input" value="user" />
+        <div class="tabs two" role="group" aria-label="Save to list">
+          <button type="button" class="tab" data-pick-manual="user">User list</button>
+          <button type="button" class="tab" data-pick-manual="agent">Agent list</button>
+        </div>
+        <label for="manual-numbers-textarea" class="field-label">One or more mobile numbers</label>
+        <textarea id="manual-numbers-textarea" class="field nums" rows="5" placeholder="98765 43210" inputmode="tel" required></textarea>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="modal-manual-entry">Cancel</button>
+          <button type="submit" class="btn primary">Save numbers</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit number -->
+  <div class="modal-backdrop hidden" id="modal-edit-number" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="edit-modal-title">Edit number</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-edit-number" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <form id="form-edit-number" class="modal-body">
+        <input type="hidden" id="edit-number-id" />
+        <input type="hidden" id="edit-number-module" />
+        <label for="edit-phone-input" class="field-label">Mobile number</label>
+        <input type="tel" id="edit-phone-input" class="field nums" required />
+        <label for="edit-status-select" class="field-label">Status</label>
+        <select id="edit-status-select" class="field">
+          <option value="pending">Pending</option>
+          <option value="positive">Positive</option>
+          <option value="negative">Negative</option>
+        </select>
+        <label for="edit-notes-input" class="field-label">Note</label>
+        <textarea id="edit-notes-input" class="field" rows="2" maxlength="200" placeholder="e.g. Call back on Monday"></textarea>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="modal-edit-number">Cancel</button>
+          <button type="submit" class="btn primary">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-outcome" role="dialog" aria-modal="true" aria-labelledby="outcome-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="outcome-title">How did the call go?</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-outcome" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="sheet-phone" id="outcome-phone"></p>
+        <label for="outcome-note" class="field-label">Note</label>
+        <textarea id="outcome-note" class="field" rows="2" maxlength="200" placeholder="e.g. Wants price on WhatsApp"></textarea>
+        <div class="call-result">
+          <button type="button" class="result-btn positive" data-outcome="positive"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Positive</button>
+          <button type="button" class="result-btn negative" data-outcome="negative"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Negative</button>
+        </div>
+        <button type="button" class="btn big" data-outcome="later"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Call again later</button>
+        <button type="button" class="btn ghost" data-close-modal="modal-outcome">Not now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-message" role="dialog" aria-modal="true" aria-labelledby="message-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="message-title">Choose a message</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-message" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div id="message-options" class="message-options"></div>
+        <button type="button" class="btn ghost" id="message-edit">Edit messages</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-templates" role="dialog" aria-modal="true" aria-labelledby="templates-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="templates-title">Ready messages</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-templates" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <form class="modal-body" id="form-templates">
+        <div class="tabs two" role="group" aria-label="Messages for">
+          <button type="button" class="tab active" data-tpl-app="whatsapp" aria-pressed="true">WhatsApp</button>
+          <button type="button" class="tab" data-tpl-app="telegram" aria-pressed="false">Telegram</button>
+        </div>
+        <p class="muted">Each app has its own messages. The chat opens with the one you pick; you press send.</p>
+        <label for="template-1" class="field-label">Message 1</label>
+        <textarea id="template-1" class="field" rows="2" maxlength="500"></textarea>
+        <label for="template-2" class="field-label">Message 2</label>
+        <textarea id="template-2" class="field" rows="2" maxlength="500"></textarea>
+        <label for="template-3" class="field-label">Message 3</label>
+        <textarea id="template-3" class="field" rows="2" maxlength="500"></textarea>
+        <button type="button" class="btn ghost" id="templates-sample">Fill empty boxes with samples</button>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="modal-templates">Cancel</button>
+          <button type="submit" class="btn primary">Save messages</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-follow" role="dialog" aria-modal="true" aria-labelledby="follow-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="follow-title">Follow up on</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-follow" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="sheet-phone" id="follow-phone"></p>
+        <div class="follow-options">
+          <button type="button" class="btn" data-follow-days="1">Tomorrow</button>
+          <button type="button" class="btn" data-follow-days="3">In 3 days</button>
+          <button type="button" class="btn" data-follow-days="7">In a week</button>
+        </div>
+        <form id="form-follow" class="follow-date">
+          <label for="follow-date" class="field-label">Or pick a date</label>
+          <div class="follow-row"><input type="date" id="follow-date" class="field" required /><button type="submit" class="btn primary">Set</button></div>
+        </form>
+        <button type="button" class="btn ghost danger" id="follow-clear">Remove follow-up</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-target" role="dialog" aria-modal="true" aria-labelledby="target-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="target-modal-title">Daily call target</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-target" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <form class="modal-body" id="form-target">
+        <label for="target-input" class="field-label">How many numbers to call each day</label>
+        <input type="number" id="target-input" class="field nums" min="1" max="9999" step="1" inputmode="numeric" placeholder="30" required />
+        <div class="modal-footer">
+          <button type="button" class="btn danger" id="target-clear">Remove</button>
+          <button type="submit" class="btn primary">Save target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./app.js?v=100"></script>
+</body>
+</html>

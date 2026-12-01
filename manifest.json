@@ -1,0 +1,30 @@
+{
+  "name": "Black Panther Lead Tracker",
+  "short_name": "Black Panther",
+  "description": "Mobile-friendly Number Management & Tracking App with User & Agent sections, OCR Screenshot Extraction, and 30-Day IndexedDB History.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0907",
+  "theme_color": "#0a0907",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-192.png?v=100",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png?v=100",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png?v=100",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
